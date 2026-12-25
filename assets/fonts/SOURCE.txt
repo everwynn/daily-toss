@@ -1,0 +1,31 @@
+Daily Toss 品牌标题字体子集（assets/fonts/brand-title.woff2）
+============================================================
+
+用途：首页品牌锁合主标题「一日一掂」专用（.home-head h1），不用于正文。
+字体：Noto Serif SC Bold（思源宋体，Google Fonts 静态 700 字重子集）
+版权：字体 name 表声明 (c) 2017-2024 Adobe (http://www.adobe.com/)；
+      上游 OFL.txt 声明 Copyright 2012 Google Inc. All Rights Reserved.
+许可：SIL Open Font License 1.1（全文见同目录 OFL.txt）
+上游仓库：https://github.com/google/fonts/tree/main/ofl/notoserifsc
+子集来源：Google Fonts CSS2 API（2026-12-24 获取）
+  https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&text=<字符集 URL 编码>
+字符集（9 个字符，覆盖当前名与备用名及引号）：
+  一 日 掂 每 今 分 寸 「 」
+  （一日一掂 / 备用：每日一掂、今日分寸 / 关于页引号）
+产物：WOFF2，静态字重 700，2304 字节
+SHA-256（brand-title.woff2）：
+  281A2B9792A875FEDE289E6CB325CF79CB4EA2C675999904563912C783E69B2D
+SHA-256（OFL.txt）：
+  5E0DA210FB04058A8C0087985D2D456B931C2579811A49655721D3CF0C36B6D6
+
+构建内联方式：
+  scripts/build.mjs 读取本目录 brand-title.woff2，转为 base64 后替换
+  src/index.template.html 中的 /*__BRAND_FONT_B64__*/ 占位符；
+  运行时无任何外部网络请求，保持单文件 index.html 可直接打开。
+
+重新生成：
+  1) 若字符集不变，可直接重新下载同一 Google Fonts CSS 地址的 woff2 并核对 SHA-256；
+  2) 若名称/字符集变化，更新 text 参数重新获取子集，或从上游
+     NotoSerifSC[wght].ttf 以 wght=700 子集化（fonttools pyftsubset / subset-font），
+     同步更新本文件、OFL.txt、SHA-256 与 src/index.template.html 的字体子集说明。
+  3) 仅嵌入单一字重 700，CSS 与 @font-face 的 font-weight 必须同为 700，避免合成粗体。

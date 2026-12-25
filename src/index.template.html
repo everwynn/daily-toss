@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>一日一掂 · Daily Toss</title>
+<meta name="description" content="每日抛投手感挑战｜掂一掂出手的分寸">
+<meta name="theme-color" content="#F7F3EA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="一日一掂">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='lg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FBEFD9'/%3E%3Cstop offset='.62' stop-color='%23F7F3EA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23lg)'/%3E%3Ccircle cx='32' cy='28.3' r='15.5' fill='%23F2B33D'/%3E%3Ccircle cx='32' cy='28.3' r='10.9' fill='%23EF8A3C' stroke='%23F7F3EA' stroke-width='1.4'/%3E%3Ccircle cx='32' cy='28.3' r='6.7' fill='%23D94F2B'/%3E%3Ccircle cx='32' cy='28.3' r='4.3' fill='%23F7F3EA'/%3E%3Ccircle cx='32' cy='28.3' r='2.9' fill='%23E4572E'/%3E%3Cpath d='M30.5 27.1 Q31.1 26.3 32.3 26.2' fill='none' stroke='%23FDFBF5' stroke-width='.9' stroke-linecap='round' opacity='.9'/%3E%3Cline x1='11.7' y1='50.7' x2='52.3' y2='50.7' stroke='%2323272F' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* 品牌标题字体：Noto Serif SC Bold 子集（SIL OFL 1.1；来源与许可见 assets/fonts/），由 build.mjs 内联，运行时零外部请求 */
+@font-face {
+  font-family: "DT Brand Serif";
+  src: url(data:font/woff2;base64,/*__BRAND_FONT_B64__*/) format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root { --paper:#F7F3EA; --ink:#23272F; --sub:#6B7280; --ball:#E4572E; --line:rgba(35,39,47,.12); --card:#FDFBF5; --sky-top:#FBEFD9; --sky-fade:44%; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; height:100%; overflow:hidden; background:#EFE9DC; color:var(--ink);
+  font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing:antialiased; overscroll-behavior:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+[hidden] { display:none !important; }
+button { font-family:inherit; color:inherit; }
+h1, h2, h3, p { margin:0; }
+#app { position:fixed; inset:0; display:flex; justify-content:center; }
+#frame { position:relative; width:100%; max-width:520px; height:100%; overflow:hidden; background:var(--paper); box-shadow:0 0 60px rgba(35,39,47,.18); }
+#stage { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+#fx { position:absolute; inset:0; z-index:7; width:100%; height:100%; display:block; pointer-events:none; }
+/* 通用控件 */
+.btn { appearance:none; border:1px solid var(--line); border-radius:999px; background:var(--card); min-height:48px; padding:10px 20px; font-size:15px; line-height:1.2; cursor:pointer; white-space:nowrap; transition:transform .12s ease, opacity .12s ease, background-color .16s ease, border-color .16s ease, color .16s ease; }
+.btn:active { transform:scale(.97); }
+.btn:disabled { opacity:.45; pointer-events:none; cursor:default; transform:none; }
+.btn:focus-visible { outline:2px solid #D94F2B; outline-offset:2px; }
+.btn.primary { background:var(--ink); color:var(--paper); border-color:transparent; font-weight:700; }
+.btn.primary:active { opacity:.85; }
+.btn.ghost { background:transparent; border-color:transparent; color:#5B6472; }
+.btn.small { min-height:48px; padding:8px 14px; font-size:13.5px; }
+.btn-ico, .chip-ico { width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.btn-ico .ico-fill, .chip-ico .ico-fill { fill:currentColor; stroke:none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn.primary:hover { background:#2E343D; }
+  .btn:not(.primary):not(.ghost):not(:disabled):hover { background:#EFEAE0; border-color:rgba(35,39,47,.30); }
+  .btn.ghost:hover { background:rgba(35,39,47,.06); color:var(--ink); }
+  .hud-top #backHomeBtn:hover { background:#EFEAE0; }
+  #muteBtn:hover { background:#F7F3EA; }
+}
+.btn.big { width:100%; min-height:56px; font-size:17px; }
+.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.row.center { justify-content:center; }
+.grow { flex:1; }
+.eyebrow { font-size:11.5px; letter-spacing:.26em; color:var(--sub); text-transform:uppercase; }
+.credit { margin-top:auto; padding-top:14px; text-align:center; color:#9CA3AF; font-size:12px; letter-spacing:.04em; }
+.state-hint { color:var(--sub); font-size:13px; text-align:center; line-height:1.6; }
+.hand-word { color:var(--ink); font-weight:700; }
+/* 屏幕容器 */
+#screens { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.screen { position:absolute; inset:0; display:none; flex-direction:column; padding:calc(env(safe-area-inset-top, 0px) + 26px) 24px calc(env(safe-area-inset-bottom, 0px) + 14px); background:linear-gradient(180deg, var(--sky-top) 0%, var(--paper) var(--sky-fade)); overflow-y:auto; pointer-events:auto; -webkit-overflow-scrolling:touch; }
+.screen.active { display:flex; }
+.screen > * { flex:none; }
+.screen > .grow { flex:1 1 auto; min-height:0; }
+/* 首页 */
+#home { gap:0; text-align:center; --home-gap:clamp(10px, 1.45vh, 16px); }
+.home-main { display:flex; flex-direction:column; gap:var(--home-gap); width:100%; max-width:420px; margin:auto; }
+.home-foot { display:flex; flex-direction:column; gap:6px; width:100%; padding-top:12px; }
+.home-head { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.home-brand { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.home-logo { width:60px; height:60px; flex:none; display:block; border-radius:14px; box-shadow:0 8px 18px rgba(35,39,47,.16); }
+.home-brand-text { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.home-brand-text .eyebrow { line-height:1.25; }
+.home-head h1 { margin:1px 0 0; font-family:"DT Brand Serif", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; font-size:clamp(34px, 9.5vw, 44px); letter-spacing:.12em; padding-left:.12em; font-weight:700; line-height:1.18; font-synthesis-weight:none; }
+.subtitle { color:var(--sub); font-size:13.5px; line-height:1.5; }
+.home-meta { display:flex; justify-content:center; align-items:center; gap:10px; font-size:13px; color:var(--sub); }
+.puzzle-pill { padding:4px 12px; border-radius:999px; background:rgba(35,39,47,.06); font-weight:700; color:var(--ink); }
+.streak-line { font-size:14px; color:var(--ink); }
+.charm-line { font-size:12.5px; color:var(--sub); line-height:1.5; }
+.charm-line.pending { color:#B4531F; font-weight:700; }
+.week-strip { display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; width:100%; max-width:360px; margin:0 auto; }
+.week-cell { display:flex; border-radius:12px; border:1px solid transparent; background:rgba(35,39,47,.035); }
+.week-static, .week-hit { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; padding:5px 0 4px; margin:0; border:0; border-radius:11px; background:transparent; color:inherit; font:inherit; }
+/* v0.4.15：已完成格为按钮（点按回看当日成绩）；未完成/占位格为静态 div 不可点 */
+.week-hit { appearance:none; -webkit-appearance:none; cursor:pointer; transition:transform .12s ease, background-color .12s ease; }
+.week-hit:active { transform:scale(.93); }
+.week-hit:focus-visible { outline:2px solid #D94F2B; outline-offset:2px; }
+@media (hover: hover) and (pointer: fine) { .week-hit:hover { background:rgba(35,39,47,.05); } }
+.week-cell.today { border-color:var(--line); background:var(--card); box-shadow:0 4px 12px rgba(35,39,47,.06); }
+.week-wd { font-size:10.5px; color:var(--sub); line-height:1.2; }
+.week-cell.today .week-wd { color:var(--ink); font-weight:700; }
+.week-dot { width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:800; line-height:1; background:rgba(35,39,47,.08); color:var(--sub); }
+.week-cell.done .week-dot { background:var(--ink); color:var(--paper); }
+.week-cell.today.done .week-dot { background:var(--ball); }
+.week-day { font-size:10px; color:var(--sub); line-height:1; }
+/* v0.4.13 打卡条：开服前（EPOCH_DATE 之前且未完成）淡化占位 + 今日未完成空心圈（v0.4.14 已完成优先；v0.4.19 未开放格保留「不亮」圆角框，与其它格「框 + 圆圈」结构统一，虚线空心圈与淡墨字不变） */
+.week-cell.upcoming .week-wd, .week-cell.upcoming .week-day { color:rgba(35,39,47,.38); }
+.week-cell.upcoming .week-dot { background:transparent; border:1px dashed rgba(35,39,47,.22); color:transparent; }
+.week-cell.today.pending .week-dot { background:transparent; border:1.5px solid rgba(35,39,47,.32); color:var(--sub); }
+.badges { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+.badge-chip { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:rgba(35,39,47,.03); color:var(--sub); font-size:11.5px; font-weight:600; }
+.badge-chip .badge-icon { font-size:13px; filter:grayscale(1); opacity:.45; }
+.badge-chip.earned { background:var(--card); color:var(--ink); border-color:rgba(35,39,47,.22); }
+.badge-chip.earned .badge-icon { filter:none; opacity:1; }
+.practice-btn { width:100%; min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:14px; font-weight:600; color:var(--ink); background:var(--card); border:1px solid rgba(35,39,47,.18); }
+.home-state { display:flex; flex-direction:column; gap:10px; margin:0; }
+#homeIdle, #homeContinue { gap:6px; }
+.state-block { display:flex; flex-direction:column; gap:10px; }
+.result-card { position:relative; margin:0 auto; width:100%; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px 16px 12px; display:flex; flex-direction:column; gap:6px; box-shadow:0 8px 24px rgba(35,39,47,.06); }
+/* v0.4.17 首页今日成绩卡可折叠：展开态右上角收起按钮 + 收起态一行成绩条（总分 / 评级 / 5 枚环级徽章 / 展开提示）；v0.4.18 卡片与成绩条均全宽（与自由练习按钮对齐），分享/复制按钮内嵌卡片底部，卡内改用同源环级徽章 */
+.done-collapse { position:absolute; top:6px; right:6px; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; background:transparent; color:#5B6472; cursor:pointer; transition:background-color .12s ease, transform .12s ease; }
+.done-collapse svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.done-collapse:active { transform:scale(.92); }
+.done-collapse:focus-visible { outline:2px solid #D94F2B; outline-offset:2px; }
+@media (hover: hover) and (pointer: fine) { .done-collapse:hover { background:rgba(35,39,47,.06); } }
+.done-body { display:flex; flex-direction:column; gap:10px; }
+.done-bar { margin:0 auto; width:100%; min-height:48px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 14px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); box-shadow:0 8px 24px rgba(35,39,47,.06); font:inherit; cursor:pointer; transition:transform .12s ease, border-color .16s ease, background-color .16s ease; }
+.done-bar:active { transform:scale(.98); }
+.done-bar:focus-visible { outline:2px solid #D94F2B; outline-offset:2px; }
+@media (hover: hover) and (pointer: fine) { .done-bar:hover { border-color:rgba(35,39,47,.30); } }
+.done-bar-score { display:inline-flex; align-items:baseline; gap:2px; }
+.done-bar-total { font-size:22px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.done-bar-score small { color:var(--sub); font-size:11px; }
+.done-bar-grade { padding:2px 9px; border-radius:999px; background:var(--ink); color:var(--paper); font-size:11.5px; font-weight:700; letter-spacing:.02em; line-height:1.35; white-space:nowrap; }
+.done-bar-badges { display:inline-flex; align-items:center; gap:3px; }
+.done-bar-badges .summary-badge { min-width:0; gap:0; }
+.done-bar-badges .badge-svg { width:18px; height:18px; }
+.done-bar-badges .badge-label { display:none; }
+.done-bar-chevron { width:14px; height:14px; flex:none; fill:none; stroke:#5B6472; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.result-top { display:flex; align-items:baseline; justify-content:center; gap:6px; }
+.result-total { font-size:42px; font-weight:800; line-height:1; }
+.result-top small { color:var(--sub); font-size:14px; }
+.result-grade { margin-left:10px; padding:4px 10px; border-radius:999px; background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:700; }
+/* v0.4.18 展开卡内环级徽章（与结算/回看/收起条同源）与内嵌分享操作（等宽并排，明确归属今日成绩） */
+.result-badges { gap:10px; }
+.result-actions { display:flex; gap:8px; margin-top:4px; padding-top:10px; border-top:1px solid var(--line); }
+.result-actions .btn { flex:1 1 0; min-width:0; padding:10px 12px; font-size:14.5px; font-weight:600; }
+.result-actions .btn.primary { font-weight:700; }
+/* 极窄屏（320 类）：收紧收起条并让出右上角收起按钮位置，保证一行不换行、不重叠（置于基础规则之后以覆盖） */
+@media (max-width: 359px) {
+  .done-bar { gap:6px; padding:0 10px; }
+  .done-bar-total { font-size:20px; }
+  .done-bar-grade { padding:2px 8px; font-size:11px; }
+  .done-bar-badges { gap:2px; }
+  .done-bar-badges .badge-svg { width:16px; height:16px; }
+  .done-bar-chevron { width:12px; height:12px; }
+  .done-collapse { top:4px; right:4px; width:36px; height:36px; }
+  .result-card { padding:14px 12px 12px; }
+  .result-total { font-size:38px; }
+  .result-grade { margin-left:8px; padding:3px 8px; font-size:11.5px; }
+  .result-badges { gap:8px; }
+  .result-actions { padding-top:10px; }
+  .result-actions .btn { padding:10px 8px; font-size:14px; }
+}
+.countdown-chip { align-self:center; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:2px 12px; border-radius:999px; border:1px solid transparent; background:rgba(35,39,47,.045); color:#4B5563; font-size:12px; line-height:1.25; }
+.countdown-chip .chip-ico { color:#4B5563; }
+.countdown-label { white-space:nowrap; }
+.countdown-time { color:var(--ink); font-size:13.5px; font-weight:700; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+.countdown-chip.final-hour .countdown-time { color:#B4531F; }
+#home[data-mode="done"] .countdown-chip { background:rgba(35,39,47,.075); border-color:rgba(35,39,47,.12); }
+#home[data-mode="done"] .countdown-chip .countdown-label { color:var(--ink); font-weight:600; }
+.btn.link-btn { display:inline-flex; align-items:center; gap:5px; padding:8px 12px; font-size:13px; font-weight:600; color:#4B5563; }
+.home-links { justify-content:center; gap:10px; }
+.home-tip { color:#5B6472; font-size:11.5px; line-height:1.6; text-wrap:balance; }
+#home .credit { margin-top:0; padding-top:0; }
+/* 对局 HUD */
+#game { background:transparent; pointer-events:none; overflow:hidden; padding:calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+.hud-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.hud-top #backHomeBtn { pointer-events:auto; background:rgba(247,243,234,.72); border-color:var(--line); color:var(--ink); }
+.hud-mid { display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px 16px; border-radius:14px; background:rgba(247,243,234,.72); border:1px solid var(--line); }
+.hud-row { display:flex; align-items:center; gap:6px; }
+.hud-round { font-size:14px; font-weight:700; letter-spacing:.04em; }
+.hud-mode { padding:1px 7px; border-radius:999px; background:var(--ball); color:var(--paper); font-size:10.5px; font-weight:700; letter-spacing:.06em; }
+.hud-shots { display:flex; gap:6px; }
+.hud-shots i { width:9px; height:9px; border-radius:50%; border:1.5px solid var(--ink); opacity:.35; }
+.hud-shots i.on { background:var(--ball); border-color:var(--ball); opacity:1; }
+.hud-spacer { width:64px; }
+.hud-bottom { display:flex; justify-content:center; }
+.hud-tip { padding:6px 16px; border-radius:999px; background:rgba(247,243,234,.72); border:1px solid var(--line); color:var(--sub); font-size:12.5px; }
+/* 轮结算浮层 */
+.overlay { position:absolute; inset:0; z-index:5; display:none; align-items:center; justify-content:center; padding:24px; pointer-events:none; }
+.overlay.active { display:flex; }
+.rr-card { width:min(300px, 100%); padding:22px 20px 18px; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:0 18px 50px rgba(35,39,47,.22); display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:auto; transition:transform .18s ease, opacity .18s ease; }
+.overlay.peek .rr-card { transform:scale(.9); opacity:.94; box-shadow:none; pointer-events:none; }
+.rr-symbol { font-size:54px; line-height:1.1; }
+.rr-tier { font-size:20px; font-weight:800; letter-spacing:.06em; }
+.rr-score { font-size:15px; color:var(--sub); font-weight:600; }
+.rr-combo { padding:2px 10px; border-radius:999px; background:rgba(35,39,47,.07); color:var(--ink); font-size:11.5px; font-weight:700; letter-spacing:.03em; }
+.rr-sub { font-size:12.5px; color:var(--sub); line-height:1.5; margin:2px 0 6px; }
+/* 日结算（v0.4.7：分段纸感结算卡 + 图卡同源环级徽章 + 满分纸屑；v0.4.9：头部改三行居中对称锁合） */
+#summary { gap:10px; text-align:center; }
+.summary-head { margin-top:auto; display:flex; flex-direction:column; align-items:center; gap:7px; }
+.summary-brand { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.summary-brand .eyebrow { font-size:10px; letter-spacing:.24em; line-height:1.2; padding-left:.24em; }
+.summary-lockup { display:flex; align-items:center; justify-content:center; gap:7px; }
+.summary-logo { width:32px; height:32px; flex:none; display:block; border-radius:8px; box-shadow:0 5px 11px rgba(35,39,47,.14); }
+.summary-title { margin:0; font-family:"DT Brand Serif", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; font-size:21px; letter-spacing:.12em; padding-left:.12em; font-weight:700; line-height:1.15; font-synthesis-weight:none; }
+.summary-meta { display:flex; justify-content:center; align-items:center; gap:8px; }
+.summary-status { padding:4px 11px; border-radius:999px; background:rgba(217,79,43,.10); color:#AD4E1C; font-size:12px; font-weight:700; letter-spacing:.04em; line-height:1.25; }
+.summary-puzzle { padding:4px 11px; border-radius:999px; background:rgba(35,39,47,.06); color:var(--ink); font-size:12px; font-weight:700; letter-spacing:.02em; line-height:1.25; }
+#summary.is-practice .summary-status { background:rgba(35,39,47,.07); color:#4B5563; }
+#summary.is-practice .summary-puzzle { background:rgba(35,39,47,.04); color:#5B6472; font-weight:600; }
+.summary-main { margin:14px auto 4px; width:100%; max-width:400px; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px 18px 14px; display:flex; flex-direction:column; gap:0; box-shadow:0 10px 30px rgba(35,39,47,.08); transition:border-color .25s ease, box-shadow .25s ease; }
+#summary.is-perfect .summary-main { border-color:rgba(217,79,43,.32); box-shadow:0 10px 30px rgba(217,79,43,.14); }
+.summary-hero { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.summary-total { font-size:64px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.summary-total small { font-size:15px; color:var(--sub); font-weight:600; margin-left:4px; }
+.summary-grade-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; }
+.summary-grade { display:inline-flex; align-items:center; padding:4px 12px; border-radius:999px; background:var(--ink); color:var(--paper); font-size:13px; font-weight:700; letter-spacing:.05em; line-height:1.3; }
+.summary-hand { display:inline-flex; align-items:center; padding:4px 12px; border-radius:999px; background:rgba(217,79,43,.10); color:#AD4E1C; font-size:12.5px; font-weight:700; letter-spacing:.03em; line-height:1.35; }
+#summary.is-practice .summary-hand { background:rgba(35,39,47,.07); color:#4B5563; }
+.summary-badges { display:flex; justify-content:center; align-items:flex-start; gap:12px; }
+.summary-badge { display:inline-flex; flex-direction:column; align-items:center; gap:4px; min-width:38px; }
+.badge-svg { width:32px; height:32px; display:block; }
+.badge-disc { stroke:rgba(35,39,47,.5); stroke-width:1.6; }
+.summary-badge.t-perfect .badge-disc { fill:#D94F2B; }
+.summary-badge.t-good .badge-disc { fill:#EF8A3C; }
+.summary-badge.t-near .badge-disc { fill:#F2B33D; }
+.summary-badge.t-miss .badge-disc { fill:rgba(35,39,47,.07); }
+.badge-ring { fill:none; stroke:rgba(247,243,234,.9); stroke-width:2.2; }
+.badge-dot { fill:rgba(247,243,234,.9); }
+.summary-badge.t-miss .badge-dot { fill:#6B7280; }
+.badge-label { font-size:11.5px; font-weight:600; color:#5B6472; line-height:1.2; }
+.summary-perfect-tag { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; background:rgba(217,79,43,.10); color:#AD4E1C; font-size:12px; font-weight:700; letter-spacing:.03em; line-height:1.3; }
+.summary-perfect-tag .btn-ico { width:13px; height:13px; }
+.summary-divider { width:100%; height:1px; margin:11px 0 9px; border:0; background:var(--line); }
+.summary-log { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.summary-pairs { display:flex; flex-direction:column; align-items:center; gap:4px; }
+/* #summary 前缀提高优先级，覆盖后置 .rules-fine 的 11.5px/淡底样式 */
+#summary .summary-note { width:100%; margin:0; text-align:center; font-size:12px; color:#4B5563; background:rgba(35,39,47,.045); border-radius:12px; padding:9px 12px; line-height:1.5; letter-spacing:.01em; }
+.summary-charm { color:#AD4E1C; font-weight:600; }
+#summary.is-practice .summary-pairs { display:none; }
+#summary.is-practice .summary-total { color:#4B5563; }
+#summary.is-practice .summary-grade { background:#4B5563; }
+.summary-actions { display:flex; flex-direction:column; gap:8px; margin-top:10px; margin-bottom:auto; }
+.summary-row { flex-wrap:nowrap; }
+/* 微信内置浏览器转发引导（v0.4.12）：与「复制文字卡」同行占半宽，不增加结算页高度 */
+.summary-wx { flex:1; min-width:0; min-height:48px; margin:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:6px 8px; border-radius:16px; background:rgba(217,79,43,.08); color:#AD4E1C; font-size:11.5px; font-weight:600; line-height:1.35; letter-spacing:.01em; }
+.summary-wx b { font-weight:800; letter-spacing:.06em; }
+#summary .credit { margin-top:0; padding-top:0; }
+/* 分享图卡预览浮层（v0.4.11：对齐其他页面——天空渐变底 + 居中品牌锁合头 + 纸感预览卡 + 同款操作区） */
+#shareCardOverlay { z-index:8; padding:calc(env(safe-area-inset-top, 0px) + 16px) 20px calc(env(safe-area-inset-bottom, 0px) + 12px); background:linear-gradient(180deg, var(--sky-top) 0%, var(--paper) var(--sky-fade)); pointer-events:auto; align-items:stretch; justify-content:center; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+.share-card-panel { flex:1 1 auto; width:100%; max-width:400px; margin:0 auto; display:flex; flex-direction:column; gap:8px; min-height:0; }
+.share-card-head { flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center; }
+.share-card-brand { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.share-card-brand .eyebrow { font-size:10px; letter-spacing:.24em; line-height:1.2; padding-left:.24em; }
+.share-card-lockup { display:flex; align-items:center; justify-content:center; gap:7px; }
+.share-card-logo { width:32px; height:32px; flex:none; display:block; border-radius:8px; box-shadow:0 5px 11px rgba(35,39,47,.14); }
+.share-card-title { margin:0; font-family:"DT Brand Serif", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; font-size:21px; letter-spacing:.12em; padding-left:.12em; font-weight:700; line-height:1.15; font-synthesis-weight:none; }
+.share-card-pill { padding:4px 11px; border-radius:999px; background:rgba(217,79,43,.10); color:#AD4E1C; font-size:12px; font-weight:700; letter-spacing:.04em; line-height:1.25; }
+.share-card-preview { align-self:center; flex:1 1 auto; min-height:168px; max-width:100%; display:flex; align-items:center; justify-content:center; padding:10px; background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:0 10px 30px rgba(35,39,47,.08); overflow:hidden; }
+.share-card-preview img { display:block; width:auto; height:auto; max-width:100%; max-height:100%; aspect-ratio:3 / 4; border-radius:12px; box-shadow:0 0 0 1px var(--line); -webkit-user-select:auto; user-select:auto; -webkit-touch-callout:default; }
+.share-card-preview img:not([src]) { display:none; }
+.share-card-hint { flex:none; text-align:center; text-wrap:balance; }
+.share-card-actions { flex:none; display:flex; flex-direction:column; gap:8px; }
+.share-card-row { flex-wrap:nowrap; }
+/* 微信内转发引导（v0.4.12）：替代不可用的系统文件分享，提示点右上角 ··· */
+.share-card-wx { flex:none; margin:0; text-align:center; text-wrap:balance; word-break:keep-all; padding:8px 12px; border-radius:12px; background:rgba(217,79,43,.08); color:#AD4E1C; font-size:12.5px; font-weight:600; line-height:1.45; letter-spacing:.01em; }
+.share-card-wx b { font-weight:800; letter-spacing:.08em; }
+/* 当日成绩回看浮层（v0.4.15 引入；v0.4.16 头部改品牌锁合「一日一掂」+「当日成绩」暖橙胶囊，与结算/图卡同构，移除重复符号行） */
+#dayDetailOverlay { z-index:6; padding:24px; background:rgba(35,39,47,.30); pointer-events:auto; }
+.day-detail-panel { position:relative; width:min(340px, 100%); max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px 18px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; box-shadow:0 18px 50px rgba(35,39,47,.22); }
+@keyframes dayDetailIn { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:none; } }
+#dayDetailOverlay.active .day-detail-panel { animation:dayDetailIn .2s ease both; }
+.day-detail-close { position:absolute; top:8px; right:8px; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:rgba(35,39,47,.06); color:var(--ink); font-size:22px; line-height:1; cursor:pointer; transition:transform .12s ease, background-color .12s ease; }
+.day-detail-close:active { transform:scale(.94); }
+.day-detail-close:focus-visible { outline:2px solid #D94F2B; outline-offset:2px; }
+@media (hover: hover) and (pointer: fine) { .day-detail-close:hover { background:rgba(35,39,47,.12); } }
+.day-detail-head { display:flex; flex-direction:column; align-items:center; gap:7px; }
+.day-detail-brand { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.day-detail-head .eyebrow { font-size:10px; letter-spacing:.24em; line-height:1.2; padding-left:.24em; }
+.day-detail-lockup { display:flex; align-items:center; justify-content:center; gap:7px; }
+.day-detail-logo { width:32px; height:32px; flex:none; display:block; border-radius:8px; box-shadow:0 5px 11px rgba(35,39,47,.14); }
+.day-detail-title { margin:0; font-family:"DT Brand Serif", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; font-size:21px; letter-spacing:.12em; padding-left:.12em; font-weight:700; line-height:1.15; font-synthesis-weight:none; }
+.day-detail-meta { display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; }
+.day-detail-date { padding:4px 11px; border-radius:999px; background:rgba(35,39,47,.06); color:var(--ink); font-size:12px; font-weight:700; letter-spacing:.02em; line-height:1.25; }
+.day-detail-hero { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.day-detail-total { font-size:52px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+.day-detail-total small { font-size:14px; color:var(--sub); font-weight:600; margin-left:4px; }
+.day-detail-note { font-size:11.5px; color:#5B6472; line-height:1.5; text-wrap:balance; }
+/* 规则 / 关于 */
+.sheet { text-align:left; }
+.sheet-body { display:flex; flex-direction:column; gap:14px; max-width:440px; width:100%; margin:0 auto; }
+.sheet h2 { font-size:24px; letter-spacing:.04em; margin-top:2vh; }
+.sheet h3 { font-size:15px; margin-top:4px; }
+#rules { padding:0; overflow:hidden; }
+.rules-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:calc(env(safe-area-inset-top, 0px) + 22px) 24px 8px; }
+.rules-body { gap:12px; }
+.rules-head { display:flex; flex-direction:column; gap:4px; }
+.rules-head h2 { margin-top:0; }
+.rules-lead { font-size:14px; line-height:1.55; color:var(--ink); }
+.rules-lead strong { font-weight:800; }
+.rules-sec { display:flex; flex-direction:column; gap:6px; }
+.rules-sec h3 { margin:0; font-size:14.5px; }
+.hot { color:#B4531F; font-weight:700; }
+.steps { display:flex; flex-direction:column; gap:8px; }
+.step { display:grid; grid-template-columns:26px 1fr; align-items:center; gap:2px 8px; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:10px 12px; }
+.step-no { grid-column:1; grid-row:1 / span 2; align-self:start; width:22px; height:22px; border-radius:50%; background:var(--ink); color:var(--paper); font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; margin-top:1px; }
+.step > b { grid-column:2; font-size:15px; line-height:1.4; }
+.step p { grid-column:2; font-size:13px; color:var(--ink); line-height:1.55; }
+.step p strong, .nw { white-space:nowrap; }
+.rules-body p, .rules-body li { text-wrap:pretty; }
+.step-sub { display:block; margin-top:2px; font-size:12px; color:var(--sub); line-height:1.5; }
+.rule-lines { list-style:none; margin:0; padding:9px 12px; display:flex; flex-direction:column; gap:5px; background:var(--card); border:1px solid var(--line); border-radius:13px; }
+.rule-lines li { position:relative; padding-left:13px; font-size:12.5px; color:var(--sub); line-height:1.55; }
+.rule-lines li::before { content:""; position:absolute; left:2px; top:.62em; width:5px; height:5px; border-radius:50%; background:var(--ball); }
+.rule-lines b { color:var(--ink); font-weight:700; }
+.tier-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+.tier-list li { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; font-size:13.5px; line-height:1.4; }
+.tier-list li + li { border-top:1px solid var(--line); }
+.tier-list li > span { font-weight:700; }
+.tier-list small { margin-left:4px; font-size:11.5px; font-weight:400; color:var(--sub); }
+.tier-list b { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+.tier-list li:first-child b { color:#B4531F; }
+.grade-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.grade-grid li { display:flex; align-items:center; gap:8px; padding:7px 10px; background:var(--card); border:1px solid var(--line); border-radius:12px; min-width:0; }
+.grade-letter { flex:none; width:26px; height:26px; border-radius:50%; background:rgba(35,39,47,.07); display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; color:var(--ink); }
+.grade-grid li:first-child .grade-letter { background:var(--ink); color:var(--paper); }
+.grade-grid li > span { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+.grade-grid strong { font-size:12.5px; font-weight:700; color:var(--ink); }
+.grade-grid small { font-size:11.5px; color:var(--sub); white-space:nowrap; }
+.notes { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; }
+.notes li { font-size:12.5px; color:var(--sub); line-height:1.55; padding-left:13px; position:relative; }
+.notes li::before { content:"·"; position:absolute; left:2px; font-weight:800; color:var(--ink); }
+.notes strong { color:var(--ink); font-weight:700; }
+.notes .hot { color:#B4531F; font-weight:700; }
+.rules-fine { font-size:11.5px; line-height:1.6; color:var(--sub); background:rgba(35,39,47,.04); border-radius:10px; padding:8px 10px; }
+.rules-fine strong { color:var(--ink); font-weight:700; }
+.onboard-body { gap:12px; }
+.onboard-body h2 { margin-top:0; }
+.onboarding .sheet-body { margin-top:auto; margin-bottom:auto; }
+#onboarding .credit { margin-top:0; }
+.onboard-actions { display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+/* 关于：品牌锁合（衬线品牌名 + 轻量标语）+ 玩法要点 + 清爽承诺卡 + 滚动区/底部返回（v0.4.6） */
+#about { padding:0; overflow:hidden; }
+.about-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:calc(env(safe-area-inset-top, 0px) + 22px) 24px 8px; display:flex; flex-direction:column; }
+.about-body { margin:auto; gap:12px; }
+.about-brand { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+.about-logo { width:60px; height:60px; flex:none; display:block; border-radius:14px; box-shadow:0 8px 18px rgba(35,39,47,.16); }
+.about-brand-text { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.about-brand h2 { margin:1px 0 0; font-family:"DT Brand Serif", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; font-size:30px; letter-spacing:.12em; padding-left:.12em; font-weight:700; line-height:1.18; font-synthesis-weight:none; }
+.about-line { color:#4B5563; font-size:14px; font-weight:500; letter-spacing:.02em; line-height:1.55; text-align:center; text-wrap:balance; }
+.about-facts { gap:6px; }
+.about-pledge { display:flex; flex-direction:column; gap:10px; padding:12px 14px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+.about-promises { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+.about-promises li { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:7px 2px 6px; border-radius:10px; background:rgba(35,39,47,.035); color:var(--ink); font-size:11.5px; font-weight:600; line-height:1.2; text-align:center; }
+.about-promises .btn-ico { width:15px; height:15px; color:#4B5563; }
+.about-pledge .rules-fine { margin:0; color:#5B6472; background:rgba(35,39,47,.035); }
+/* v0.4.20 存档备份卡（P1-8）：导出/导入双按钮 + 口径说明 */
+.about-backup { display:flex; flex-direction:column; gap:8px; padding:12px 14px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+.about-backup-title { font-size:12.5px; font-weight:700; color:var(--ink); letter-spacing:.02em; line-height:1.3; }
+.about-backup-actions { gap:8px; flex-wrap:nowrap; }
+.about-backup-actions .btn { flex:1 1 0; min-width:0; padding:10px 12px; font-size:14.5px; font-weight:600; }
+.about-backup .rules-fine { margin:0; color:#5B6472; background:rgba(35,39,47,.035); }
+.backup-file-input { position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; opacity:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; pointer-events:none; }
+.about-meta { display:flex; justify-content:center; align-items:center; gap:6px; color:#5B6472; font-size:12px; letter-spacing:.03em; line-height:1.4; }
+.rules-foot, .about-foot { flex:none; padding:10px 24px calc(env(safe-area-inset-bottom, 0px) + 14px); display:flex; justify-content:center; background:linear-gradient(180deg, rgba(247,243,234,0), var(--paper) 22%); }
+.rules-foot .btn, .about-foot .btn { max-width:440px; }
+/* 全局小件 */
+#muteBtn { position:absolute; z-index:6; top:calc(env(safe-area-inset-top, 0px) + 12px); right:16px; width:48px; height:48px; border-radius:50%; border:1px solid var(--line); background:rgba(247,243,234,.8); font-size:19px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+body[data-screen="rules"] #muteBtn, body[data-screen="about"] #muteBtn, body[data-screen="onboarding"] #muteBtn { display:none; }
+#floatTip { position:absolute; z-index:7; left:50%; top:21%; transform:translate(-50%, -8px); padding:10px 18px; border-radius:999px; background:rgba(35,39,47,.88); color:var(--paper); font-size:13px; white-space:nowrap; max-width:92%; opacity:0; transition:opacity .25s ease, transform .25s ease; pointer-events:none; }
+#floatTip.show { opacity:1; transform:translate(-50%, 0); }
+#toast { position:absolute; z-index:9; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 46px); transform:translate(-50%, 12px); padding:10px 20px; border-radius:999px; background:rgba(35,39,47,.92); color:var(--paper); font-size:13px; opacity:0; pointer-events:none; transition:opacity .22s ease, transform .22s ease; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+#toast.show { opacity:1; transform:translate(-50%, 0); }
+@media (min-width: 560px) and (min-height: 520px) {
+  html, body { background:radial-gradient(120% 90% at 50% 30%, #F4EFE4 0%, #EFE9DC 55%, #E7E0D1 100%); }
+  #app { align-items:center; padding:16px; }
+  #frame { height:min(100%, 920px); margin:auto; border-radius:22px; }
+  #summary > .summary-head, #summary > .summary-main, #summary > .summary-actions { width:100%; max-width:400px; margin-left:auto; margin-right:auto; }
+}
+@media (max-height: 700px) {
+  #shareCardOverlay { padding:calc(env(safe-area-inset-top, 0px) + 12px) 20px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+  .share-card-panel { gap:6px; }
+  .share-card-head { gap:5px; }
+  .share-card-brand { gap:1px; }
+  .share-card-brand .eyebrow { font-size:9px; }
+  .share-card-lockup { gap:5px; }
+  .share-card-logo { width:24px; height:24px; border-radius:6px; box-shadow:0 3px 8px rgba(35,39,47,.13); }
+  .share-card-title { font-size:18px; }
+  .share-card-pill { padding:3px 10px; font-size:11.5px; }
+  .share-card-preview { min-height:150px; padding:8px; border-radius:18px; }
+  .share-card-preview img { border-radius:10px; }
+  .share-card-hint { padding:6px 10px; }
+  .share-card-wx { padding:6px 10px; font-size:12px; }
+  .share-card-actions { gap:6px; }
+  #dayDetailOverlay { padding:16px; }
+  .day-detail-panel { padding:18px 14px 12px; gap:8px; }
+  .day-detail-head { gap:5px; }
+  .day-detail-brand { gap:1px; }
+  .day-detail-head .eyebrow { font-size:9px; }
+  .day-detail-lockup { gap:5px; }
+  .day-detail-logo { width:24px; height:24px; border-radius:6px; box-shadow:0 3px 8px rgba(35,39,47,.13); }
+  .day-detail-title { font-size:18px; }
+  .day-detail-meta { gap:5px; }
+  .day-detail-date { padding:3px 10px; font-size:11.5px; }
+  .day-detail-hero { gap:6px; }
+  .day-detail-total { font-size:46px; }
+  .day-detail-total small { font-size:13px; }
+  #home { --home-gap:6px; }
+  .result-card { padding:12px 12px 10px; gap:6px; }
+  .result-total { font-size:38px; }
+  .result-actions { margin-top:4px; padding-top:10px; }
+  .home-foot { gap:4px; padding-top:8px; }
+  .home-logo, .about-logo { width:48px; height:48px; border-radius:11px; }
+  .about-brand h2 { font-size:26px; }
+  .about-brand { gap:4px; }
+  .about-body { gap:10px; }
+  .about-backup { padding:10px 12px; gap:6px; }
+  .home-head { gap:2px; }
+  .home-brand { gap:4px; }
+  .home-brand-text .eyebrow { font-size:10.5px; }
+  .home-head h1 { font-size:32px; }
+  #summary { gap:5px; padding-top:calc(env(safe-area-inset-top, 0px) + 12px); }
+  .summary-head { gap:3px; }
+  .summary-brand { gap:1px; }
+  .summary-brand .eyebrow { font-size:9px; }
+  .summary-lockup { gap:5px; }
+  .summary-logo { width:24px; height:24px; border-radius:6px; box-shadow:0 3px 8px rgba(35,39,47,.13); }
+  .summary-title { font-size:18px; }
+  .summary-meta { gap:6px; }
+  .summary-status, .summary-puzzle { padding:3px 10px; font-size:11.5px; }
+  .summary-main { margin:0 auto 0; padding:12px 12px 10px; }
+  .summary-hero { gap:6px; }
+  .summary-total { font-size:48px; }
+  .summary-total small { font-size:13px; }
+  .summary-grade, .summary-hand { padding:3px 10px; font-size:12px; }
+  .summary-badges { gap:6px; }
+  .summary-badge { min-width:28px; gap:2px; }
+  .badge-svg { width:22px; height:22px; }
+  .badge-label { font-size:10px; }
+  .summary-divider { margin:8px 0 7px; }
+  .summary-log { gap:4px; }
+  .summary-pairs { gap:2px; }
+  .summary-actions { gap:8px; margin-top:4px; }
+}
+/* 超短屏（320×568 类）：再收紧 13px，保证满分结算（含标签）仍一屏无滚动 */
+@media (max-height: 600px) {
+  #summary { gap:5px; }
+  .summary-main { margin:0 auto 0; }
+  .summary-hero { gap:5px; }
+  .summary-log { gap:3px; }
+  .summary-actions { gap:6px; }
+  .share-card-preview { min-height:120px; }
+  .share-card-hint { padding:5px 10px; line-height:1.5; }
+}
+/* 横屏/极矮视口：放弃拉伸收口，恢复整页滚动并限制预览高度，避免图卡被压扁 */
+@media (max-height: 520px) {
+  #shareCardOverlay { align-items:flex-start; }
+  .share-card-panel { flex:none; height:auto; }
+  .share-card-preview { flex:none; }
+  .share-card-preview img { max-height:52vh; }
+}
+@keyframes shareCardIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+#shareCardOverlay.active .share-card-panel { animation:shareCardIn .22s ease both; }
+@keyframes stampIn { 0% { transform:scale(1.35); opacity:.2; } 100% { transform:scale(1); opacity:1; } }
+@keyframes popIn { 0% { transform:scale(.55); opacity:.4; } 70% { transform:scale(1.12); opacity:1; } 100% { transform:scale(1); opacity:1; } }
+.summary-grade.stamp, .summary-hand.stamp { animation:stampIn .34s cubic-bezier(.2,.9,.3,1.2) both; }
+.rr-symbol.pop { animation:popIn .26s cubic-bezier(.2,.9,.3,1.2) both; }
+.summary-badge.pop { animation:popIn .26s cubic-bezier(.2,.9,.3,1.2) both; animation-delay:calc(var(--i, 0) * 60ms); }
+.summary-perfect-tag.pop { animation:popIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
+.summary-grade.reveal-wait, .summary-hand.reveal-wait, .summary-badge.reveal-wait, .summary-perfect-tag.reveal-wait { opacity:0; }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .rr-card, #floatTip, #toast, .summary-main, .done-bar, .done-collapse { transition:none; }
+  #shareCardOverlay.active .share-card-panel, #dayDetailOverlay.active .day-detail-panel { animation:none; }
+  .summary-grade.stamp, .summary-hand.stamp, .rr-symbol.pop, .summary-badge.pop, .summary-perfect-tag.pop { animation:none; }
+  .summary-grade.reveal-wait, .summary-hand.reveal-wait, .summary-badge.reveal-wait, .summary-perfect-tag.reveal-wait { opacity:1; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="frame">
+    <canvas id="stage" aria-label="纵深靶场舞台"></canvas>
+    <div id="screens">
+      <!-- 1. 首页 -->
+      <section id="home" class="screen" data-screen="home" aria-label="首页">
+        <div class="home-main">
+          <div class="home-head">
+            <div class="home-brand">
+              <svg class="home-logo" viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="homeLogoSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FBEFD9"/>
+                    <stop offset=".62" stop-color="#F7F3EA"/>
+                  </linearGradient>
+                </defs>
+                <rect width="120" height="120" rx="28" fill="url(#homeLogoSky)"/>
+                <circle cx="60" cy="53" r="29" fill="#F2B33D"/>
+                <circle cx="60" cy="53" r="20.5" fill="#EF8A3C" stroke="#F7F3EA" stroke-width="2.6"/>
+                <circle cx="60" cy="53" r="12.5" fill="#D94F2B"/>
+                <circle cx="60" cy="53" r="8" fill="#F7F3EA"/>
+                <circle cx="60" cy="53" r="5.4" fill="#E4572E"/>
+                <path d="M57.2 50.9 Q58.4 49.3 60.5 49.2" fill="none" stroke="#FDFBF5" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>
+                <line x1="22" y1="95" x2="98" y2="95" stroke="#23272F" stroke-width="5.6" stroke-linecap="round"/>
+              </svg>
+              <div class="home-brand-text">
+                <p class="eyebrow" data-bind="enName">Daily Toss</p>
+                <h1 data-bind="name">一日一掂</h1>
+              </div>
+            </div>
+            <p class="subtitle" data-bind="subtitle">每日抛投手感挑战｜掂一掂出手的分寸</p>
+          </div>
+          <div class="home-meta">
+            <span id="homePuzzle" class="puzzle-pill">今日 #001</span>
+            <span id="homeDate" class="date-text">2026-12-23</span>
+          </div>
+          <p id="homeStreak" class="streak-line">🔥 连续 <b id="homeStreakN">0</b> 天 · 最长 <b id="homeMaxStreak">0</b> 天</p>
+          <p id="homeCharm" class="charm-line">🛡️ 护身符 0/2 · 连续 7 天得 1 枚 · 漏 1 天自动抵扣</p>
+          <div id="homeWeek" class="week-strip" role="list" aria-label="近 7 天打卡"></div>
+          <div id="homeBadges" class="badges" aria-label="里程碑徽章"></div>
+          <div id="homeState" class="home-state">
+            <div id="homeIdle" class="state-block">
+              <button id="startBtn" class="btn primary big" type="button">开始今日一掂</button>
+              <p class="state-hint">5 轮 · 每轮 3 发取最好 · 一天一次</p>
+            </div>
+            <div id="homeContinue" class="state-block" hidden>
+              <button id="continueBtn" class="btn primary big" type="button">继续今日一掂</button>
+              <p id="continueHint" class="state-hint"></p>
+            </div>
+            <!-- v0.4.17 今日成绩卡可折叠；v0.4.18 全宽卡片 + 内嵌分享/复制操作 + 同源环级徽章，收起为一行成绩条 -->
+            <div id="homeDone" class="state-block" hidden>
+              <button id="homeDoneBar" class="done-bar" type="button" aria-expanded="false" aria-controls="homeDoneBody" hidden>
+                <span class="done-bar-score"><span id="homeDoneBarTotal" class="done-bar-total">0</span><small>分</small></span>
+                <span id="homeDoneBarGrade" class="done-bar-grade">手稳 · A</span>
+                <span id="homeDoneBarBadges" class="done-bar-badges" aria-hidden="true"></span>
+                <svg class="done-bar-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.2 8 10l4-3.8"/></svg>
+              </button>
+              <div id="homeDoneBody" class="done-body">
+                <div class="result-card">
+                  <button id="homeDoneCollapseBtn" class="done-collapse" type="button" aria-expanded="true" aria-controls="homeDoneBody" aria-label="收起今日成绩">
+                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 9.8 8 6l4 3.8"/></svg>
+                  </button>
+                  <div class="result-top">
+                    <span id="homeTotal" class="result-total">0</span><small>分</small>
+                    <span id="homeGrade" class="result-grade">手稳 · A</span>
+                  </div>
+                  <div id="homeSymbols" class="summary-badges result-badges" role="img" aria-label="五轮环级"></div>
+                  <p id="homeHandWord" class="state-hint hand-word" hidden></p>
+                  <p id="homeDoneLine" class="state-hint">今日已完成 · 明天再来掂一掂</p>
+                  <div class="result-actions" role="group" aria-label="分享今日成绩">
+                    <button id="homeCardBtn" class="btn primary" type="button">生成分享图</button>
+                    <button id="shareBtn" class="btn" type="button">复制文字卡</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button id="practiceBtn" class="btn practice-btn" type="button">
+            <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".8" class="ico-fill"/></svg>
+            <span>自由练习 · 不计成绩</span>
+          </button>
+          <p id="homeCountdown" class="countdown-chip">
+            <svg class="chip-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.3 1.5"/></svg>
+            <span class="countdown-label">距明日新题</span>
+            <span id="homeCountdownTime" class="countdown-time">00:00:00</span>
+          </p>
+          <div class="home-links row">
+            <button id="rulesBtn" class="btn small ghost link-btn" type="button">
+              <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="3" width="10" height="10" rx="2"/><path d="M5.4 6h5.2M5.4 8.2h5.2M5.4 10.4h3.2"/></svg>
+              <span>规则</span>
+            </button>
+            <button id="aboutBtn" class="btn small ghost link-btn" type="button">
+              <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6"/><circle cx="8" cy="5" r=".8" class="ico-fill"/></svg>
+              <span>关于</span>
+            </button>
+          </div>
+        </div>
+        <div class="home-foot">
+          <p class="home-tip">记录仅存本机 · 清缓存或换设备会丢失 ｜ 题目按本机时间切换</p>
+          <p class="credit" data-bind="copyright">© Everwynn</p>
+        </div>
+      </section>
+
+      <!-- 2. 对局（透明 HUD，手势由底层 canvas 接收） -->
+      <section id="game" class="screen" data-screen="game" aria-label="对局">
+        <header class="hud-top">
+          <button id="backHomeBtn" class="btn small" type="button">‹ 暂停</button>
+          <div class="hud-mid">
+            <div class="hud-row"><span id="hudRound" class="hud-round">第 1/5 轮</span><span id="hudMode" class="hud-mode" hidden>练习</span></div>
+            <span id="hudShots" class="hud-shots"><i></i><i></i><i></i></span>
+          </div>
+          <span class="hud-spacer" aria-hidden="true"></span>
+        </header>
+        <div class="grow"></div>
+        <footer class="hud-bottom">
+          <p id="hudTip" class="hud-tip">按住左右拉，松手出球</p>
+        </footer>
+      </section>
+
+      <!-- 3. 轮结算浮层 -->
+      <section id="roundResult" class="overlay" aria-live="polite" aria-label="本轮结果">
+        <div class="rr-card">
+          <div id="rrSymbol" class="rr-symbol">🎯</div>
+          <div id="rrTier" class="rr-tier">神准</div>
+          <div id="rrScore" class="rr-score">+100 分</div>
+          <div id="rrCombo" class="rr-combo" hidden></div>
+          <p id="rrSub" class="rr-sub"></p>
+          <button id="rrBtn" class="btn primary big" type="button" hidden>下一轮</button>
+        </div>
+      </section>
+
+      <!-- 4. 日结算（v0.4.7：分段纸感卡 + 图卡同源环级徽章 + 满分纸屑；v0.4.9：头部改三行居中对称锁合） -->
+      <section id="summary" class="screen" data-screen="summary" aria-label="今日结算">
+        <div class="summary-head">
+          <div class="summary-brand">
+            <p class="eyebrow" data-bind="enName">Daily Toss</p>
+            <div class="summary-lockup">
+              <svg class="summary-logo" viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="summaryLogoSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FBEFD9"/>
+                    <stop offset=".62" stop-color="#F7F3EA"/>
+                  </linearGradient>
+                </defs>
+                <rect width="120" height="120" rx="28" fill="url(#summaryLogoSky)"/>
+                <circle cx="60" cy="53" r="29" fill="#F2B33D"/>
+                <circle cx="60" cy="53" r="20.5" fill="#EF8A3C" stroke="#F7F3EA" stroke-width="2.6"/>
+                <circle cx="60" cy="53" r="12.5" fill="#D94F2B"/>
+                <circle cx="60" cy="53" r="8" fill="#F7F3EA"/>
+                <circle cx="60" cy="53" r="5.4" fill="#E4572E"/>
+                <path d="M57.2 50.9 Q58.4 49.3 60.5 49.2" fill="none" stroke="#FDFBF5" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>
+                <line x1="22" y1="95" x2="98" y2="95" stroke="#23272F" stroke-width="5.6" stroke-linecap="round"/>
+              </svg>
+              <h2 class="summary-title" data-bind="name">一日一掂</h2>
+            </div>
+          </div>
+          <div class="summary-meta">
+            <span id="summaryEyebrow" class="summary-status">今日结算</span>
+            <span id="summaryPuzzle" class="summary-puzzle">#000</span>
+          </div>
+        </div>
+        <div id="summaryMain" class="summary-main">
+          <div class="summary-hero">
+            <div class="summary-total"><span id="summaryTotal">0</span><small>分</small></div>
+            <div class="summary-grade-row">
+              <div id="summaryGrade" class="summary-grade">手稳 · A</div>
+              <p id="summaryHandWord" class="summary-hand" hidden></p>
+            </div>
+            <div id="summaryBadges" class="summary-badges" role="img" aria-label="五轮环级"></div>
+            <p id="summaryPerfectTag" class="summary-perfect-tag" hidden>
+              <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".8" class="ico-fill"/></svg>
+              <span>五轮全中靶心</span>
+            </p>
+          </div>
+          <hr class="summary-divider">
+          <div class="summary-log">
+            <div class="summary-pairs">
+              <p id="summaryStreak" class="streak-line">🔥 连续 1 天 · 最长 1 天</p>
+              <p id="summaryCharm" class="charm-line summary-charm" hidden></p>
+            </div>
+            <p id="summaryPracticeNote" class="rules-fine summary-note" hidden>练习不计分 · 不破连签 · 不影响今日成绩</p>
+            <p id="summaryCountdown" class="countdown-chip summary-countdown">
+              <svg class="chip-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.3 1.5"/></svg>
+              <span id="summaryCountdownLabel" class="countdown-label">明日新题</span>
+              <span id="summaryCountdownTime" class="countdown-time">00:00:00</span>
+            </p>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button id="summaryAgainBtn" class="btn primary big" type="button" hidden>再来一局</button>
+          <button id="summaryCardBtn" class="btn primary big" type="button">生成分享图</button>
+          <div class="row summary-row">
+            <button id="summaryShareBtn" class="btn grow" type="button">复制文字卡</button>
+            <p id="summaryWxTip" class="summary-wx" hidden><span>点右上角 <b>···</b> 转发<br>给朋友 / 朋友圈</span></p>
+            <button id="summaryNativeShareBtn" class="btn grow" type="button" hidden>系统分享</button>
+          </div>
+          <button id="summaryPracticeBtn" class="btn practice-btn" type="button">
+            <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".8" class="ico-fill"/></svg>
+            <span>自由练习 · 不计成绩</span>
+          </button>
+          <button id="summaryHomeBtn" class="btn ghost" type="button">返回首页</button>
+        </div>
+        <p class="credit" data-bind="copyright">© Everwynn</p>
+      </section>
+
+      <!-- 4b. 首访三步引导 -->
+      <section id="onboarding" class="screen sheet onboarding" data-screen="onboarding" aria-label="三步上手">
+        <div class="sheet-body onboard-body">
+          <p class="eyebrow" data-bind="name">一日一掂</p>
+          <h2>三步上手 · 30 秒</h2>
+          <p class="rules-lead">不用瞄准方向，只掂力度：<strong>拉得越远，球飞得越远</strong>。每轮 3 发取最好，5 轮出今日成绩。</p>
+          <div class="steps">
+            <div class="step"><span class="step-no">1</span><b>拉</b><p>按住屏幕<strong>左右拖动</strong>蓄力，看得见力度条。</p></div>
+            <div class="step"><span class="step-no">2</span><b>松</b><p>松手出球，方向固定 45° 沿中轴飞出。</p></div>
+            <div class="step"><span class="step-no">3</span><b>看环</b><p>每轮 3 发<strong>取最好</strong>，命中 🎯 <strong>立即锁轮</strong>。</p></div>
+          </div>
+          <p class="rules-fine">完成 5 轮即打卡 · <strong>连续 7 天得 1 枚护身符</strong>（漏签 1 天自动抵扣）· 中途退出自动保存 · 跨 00:00 作废</p>
+          <div class="onboard-actions">
+            <button id="onboardingStartBtn" class="btn primary big" type="button">开始今日一掂</button>
+            <div class="row center">
+              <button id="onboardingRulesBtn" class="btn small ghost" type="button">查看完整规则</button>
+              <button id="onboardingSkipBtn" class="btn small ghost" type="button">先逛逛</button>
+            </div>
+          </div>
+        </div>
+        <p class="credit" data-bind="copyright">© Everwynn</p>
+      </section>
+
+      <!-- 5. 规则一屏 -->
+      <section id="rules" class="screen sheet" data-screen="rules" aria-label="玩法规则">
+        <div class="rules-scroll">
+          <div class="sheet-body rules-body">
+            <p class="eyebrow" data-bind="name">一日一掂</p>
+            <div class="rules-head">
+              <h2>玩法规则</h2>
+              <p class="rules-lead"><strong>左右拉、松手投</strong>；每轮 <strong>3 发取最好</strong>，5 轮出今日成绩。</p>
+            </div>
+            <div class="steps">
+              <div class="step"><span class="step-no">1</span><b>拉</b><p><strong>按住屏幕左右拖动</strong>蓄力，拉得越远力度越大；松手出球。<span class="step-sub">位移不足 8px 或拖回原处松手会取消，不扣发数。</span></p></div>
+              <div class="step"><span class="step-no">2</span><b>松</b><p>方向固定沿中轴飞出，<strong class="hot">不用瞄方向，只需控制力度</strong>。</p></div>
+              <div class="step"><span class="step-no">3</span><b>看环</b><p>球到达靶面瞬间判环级；每轮 <strong class="hot">3 发取最好</strong>；<span class="nw">命中 🎯 <strong>立即锁定本轮</strong></span>；5 轮出今日成绩。<span class="step-sub">墨点会标出偏高/偏低/偏左/偏右，可据此修正。</span></p></div>
+            </div>
+            <section class="rules-sec">
+              <h3>对局变化</h3>
+              <ul class="rule-lines">
+                <li><b>R3 起有顺/逆风</b>：按风标方向与档位微调力度。</li>
+                <li><b>R4–R5 移动靶</b>：看导轨节奏出手。</li>
+              </ul>
+            </section>
+            <section class="rules-sec">
+              <h3>环级与得分</h3>
+              <ul class="tier-list">
+                <li><span>🎯 神准<small>靶心内</small></span><b>100 分</b></li>
+                <li><span>🟠 稳<small>内环内</small></span><b>60 分</b></li>
+                <li><span>🟡 近<small>外环内</small></span><b>30 分</b></li>
+                <li><span>⚪ 失<small>外环外</small></span><b>0 分</b></li>
+              </ul>
+            </section>
+            <section class="rules-sec">
+              <h3>今日评级（满分 500）</h3>
+              <ul class="grade-grid">
+                <li><b class="grade-letter">S</b><span><strong>≥ 450</strong><small>今日手神</small></span></li>
+                <li><b class="grade-letter">A</b><span><strong>350–449</strong><small>手稳</small></span></li>
+                <li><b class="grade-letter">B</b><span><strong>200–349</strong><small>尚可</small></span></li>
+                <li><b class="grade-letter">C</b><span><strong>&lt; 200</strong><small>失了分寸</small></span></li>
+              </ul>
+            </section>
+            <section class="rules-sec">
+              <h3>每日与记录</h3>
+              <ul class="notes">
+                <li><strong class="hot">完成 5 轮即打卡</strong>：连续天数 +1（与分数无关）；断签从 1 重计，最长记录保留。</li>
+                <li><strong>连签护身符 🛡️</strong>：每连续 <strong>7 天</strong>得 1 枚（上限 2 枚，满不累积）；漏签<strong>恰好 1 天</strong>时，今日完成自动消耗 1 枚、保住连签并 +1；漏签 ≥2 天不抵扣、从 1 重计。</li>
+                <li><strong>近 7 天打卡条与徽章</strong>：首页显示近 7 天打卡（完成标评级字母，今日高亮；<strong>点已完成的圆点可回看当日成绩</strong>）；徽章 🎯 初掂 / 🔥 三连掂 / 🌱 七日成习 由历史最长连签点亮，断签不灭。</li>
+                <li><strong>自由练习</strong>：随机 5 轮热身，不计成绩、不破连签、不写记录，不限次数。</li>
+                <li><strong>每天 00:00（UTC+8）换题</strong>，全网同题；完成当天锁定。</li>
+                <li>中途退出自动保存进度；<strong>跨过 00:00 旧题作废</strong>。</li>
+              </ul>
+            </section>
+            <p class="rules-fine"><strong>记录仅存本机</strong>，清缓存或换设备会丢失 · 题目按<strong>本机时间</strong>切换 · 不同设备手感略有差异</p>
+          </div>
+        </div>
+        <div class="rules-foot">
+          <button id="rulesCloseBtn" class="btn primary big" type="button">知道了</button>
+        </div>
+      </section>
+
+      <!-- 6. 关于 -->
+      <section id="about" class="screen sheet" data-screen="about" aria-label="关于">
+        <div class="about-scroll">
+          <div class="sheet-body about-body">
+            <div class="about-brand">
+              <svg class="about-logo" viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="aboutLogoSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FBEFD9"/>
+                    <stop offset=".62" stop-color="#F7F3EA"/>
+                  </linearGradient>
+                </defs>
+                <rect width="120" height="120" rx="28" fill="url(#aboutLogoSky)"/>
+                <circle cx="60" cy="53" r="29" fill="#F2B33D"/>
+                <circle cx="60" cy="53" r="20.5" fill="#EF8A3C" stroke="#F7F3EA" stroke-width="2.6"/>
+                <circle cx="60" cy="53" r="12.5" fill="#D94F2B"/>
+                <circle cx="60" cy="53" r="8" fill="#F7F3EA"/>
+                <circle cx="60" cy="53" r="5.4" fill="#E4572E"/>
+                <path d="M57.2 50.9 Q58.4 49.3 60.5 49.2" fill="none" stroke="#FDFBF5" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>
+                <line x1="22" y1="95" x2="98" y2="95" stroke="#23272F" stroke-width="5.6" stroke-linecap="round"/>
+              </svg>
+              <div class="about-brand-text">
+                <p class="eyebrow" data-bind="enName">Daily Toss</p>
+                <h2 data-bind="name">一日一掂</h2>
+              </div>
+            </div>
+            <p class="about-line" data-bind="slogan">每天一次出手，掂一掂今天的手感。</p>
+            <ul class="rule-lines about-facts">
+              <li><b>每日一掂</b>：全网同一道题，5 轮 × 每轮 3 发取最好；R3 起顺逆风、R4–R5 移动靶，按手感打分并晒分享卡。</li>
+              <li><b>自由练习</b>：随机 5 轮，不计成绩，随时热身。</li>
+            </ul>
+            <section class="about-pledge" aria-label="作品承诺">
+              <ul class="about-promises">
+                <li>
+                  <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2 12.6 4v3.4c0 2.9-1.9 4.9-4.6 5.9-2.7-1-4.6-3-4.6-5.9V4L8 2.2z"/><path d="M6 8l1.4 1.4L10.2 6.6"/></svg>
+                  <span>无广告</span>
+                </li>
+                <li>
+                  <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="5.6" r="2.5"/><path d="M3.3 13.1c.4-2 2.3-3.2 4.7-3.2s4.3 1.2 4.7 3.2"/></svg>
+                  <span>无需登录</span>
+                </li>
+                <li>
+                  <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="4.6" y="2.2" width="6.8" height="11.6" rx="1.8"/><path d="M7 11.6h2"/></svg>
+                  <span>数据只存本机</span>
+                </li>
+              </ul>
+              <p class="rules-fine">纯静态页面、<strong>零后端</strong>；<strong>无追踪</strong>、不加载第三方脚本，不收集也不上传任何数据。成绩与设置只保存在本机浏览器，清缓存或换设备会丢失。</p>
+            </section>
+            <!-- v0.4.20 存档备份（P1-8）：JSON 导出/导入，含完整性校验；备份不含对局中状态，导入按冲突合并 -->
+            <section class="about-backup" aria-label="存档备份">
+              <p class="about-backup-title">存档备份</p>
+              <div class="row about-backup-actions">
+                <button id="backupExportBtn" class="btn" type="button">导出存档</button>
+                <button id="backupImportBtn" class="btn" type="button">导入存档</button>
+              </div>
+              <p class="rules-fine">只含成绩与设置，<strong>不含对局中状态</strong>；导入按冲突合并（同日取高分），不覆盖声音开关与进行中对局。校验仅防误改，<strong>存档可被人为篡改</strong>。</p>
+              <input id="backupImportInput" class="backup-file-input" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+            </section>
+            <div class="about-meta">
+              <span>版本 <span id="aboutVersion">0.4.20</span></span>
+              <span aria-hidden="true">·</span>
+              <span data-bind="copyright">© Everwynn</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-foot">
+          <button id="aboutCloseBtn" class="btn primary big" type="button">返回</button>
+        </div>
+      </section>
+    </div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <!-- 7. 分享图卡预览浮层（v0.4.11：品牌锁合头 + 纸感预览卡 + 统一操作区；v0.4.12：微信内转发引导） -->
+    <section id="shareCardOverlay" class="overlay" aria-label="分享图卡">
+      <div class="share-card-panel">
+        <div class="share-card-head">
+          <div class="share-card-brand">
+            <p class="eyebrow" data-bind="enName">Daily Toss</p>
+            <div class="share-card-lockup">
+              <svg class="share-card-logo" viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="shareCardLogoSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FBEFD9"/>
+                    <stop offset=".62" stop-color="#F7F3EA"/>
+                  </linearGradient>
+                </defs>
+                <rect width="120" height="120" rx="28" fill="url(#shareCardLogoSky)"/>
+                <circle cx="60" cy="53" r="29" fill="#F2B33D"/>
+                <circle cx="60" cy="53" r="20.5" fill="#EF8A3C" stroke="#F7F3EA" stroke-width="2.6"/>
+                <circle cx="60" cy="53" r="12.5" fill="#D94F2B"/>
+                <circle cx="60" cy="53" r="8" fill="#F7F3EA"/>
+                <circle cx="60" cy="53" r="5.4" fill="#E4572E"/>
+                <path d="M57.2 50.9 Q58.4 49.3 60.5 49.2" fill="none" stroke="#FDFBF5" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>
+                <line x1="22" y1="95" x2="98" y2="95" stroke="#23272F" stroke-width="5.6" stroke-linecap="round"/>
+              </svg>
+              <h2 class="share-card-title" data-bind="name">一日一掂</h2>
+            </div>
+          </div>
+          <span class="share-card-pill">分享图卡</span>
+        </div>
+        <div class="share-card-preview">
+          <img id="shareCardImg" alt="今日成绩分享图卡" draggable="false">
+        </div>
+        <p class="rules-fine share-card-hint">长按图片可保存 · 图卡只含<strong>公开成绩</strong>，不含题目参数<br>复制文字卡含链接，好友点开即可开玩</p>
+        <div class="share-card-actions">
+          <p id="shareCardWxTip" class="share-card-wx" hidden>微信内请点右上角 <b>···</b> 转发给朋友或分享到朋友圈</p>
+          <button id="shareCardShareBtn" class="btn primary big" type="button" hidden>系统分享图片</button>
+          <button id="shareCardSaveBtn" class="btn primary big" type="button">保存图片</button>
+          <div class="row share-card-row">
+            <button id="shareCardCopyBtn" class="btn grow" type="button">复制文字卡</button>
+            <button id="shareCardCloseBtn" class="btn ghost grow" type="button" aria-label="关闭分享图卡">关闭</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- 8. 当日成绩回看浮层（v0.4.15：点击打卡条已完成圆点弹出；v0.4.16：头部改品牌锁合「一日一掂」+「当日成绩」暖橙胶囊，与结算/图卡同构，移除重复符号行） -->
+    <section id="dayDetailOverlay" class="overlay" aria-label="当日成绩">
+      <div class="day-detail-panel" role="dialog" aria-modal="true" aria-labelledby="dayDetailStatus" aria-describedby="dayDetailNote">
+        <button id="dayDetailCloseBtn" class="day-detail-close" type="button" aria-label="关闭当日成绩">×</button>
+        <div class="day-detail-head">
+          <div class="day-detail-brand">
+            <p class="eyebrow" data-bind="enName">Daily Toss</p>
+            <div class="day-detail-lockup">
+              <svg class="day-detail-logo" viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="dayDetailLogoSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FBEFD9"/>
+                    <stop offset=".62" stop-color="#F7F3EA"/>
+                  </linearGradient>
+                </defs>
+                <rect width="120" height="120" rx="28" fill="url(#dayDetailLogoSky)"/>
+                <circle cx="60" cy="53" r="29" fill="#F2B33D"/>
+                <circle cx="60" cy="53" r="20.5" fill="#EF8A3C" stroke="#F7F3EA" stroke-width="2.6"/>
+                <circle cx="60" cy="53" r="12.5" fill="#D94F2B"/>
+                <circle cx="60" cy="53" r="8" fill="#F7F3EA"/>
+                <circle cx="60" cy="53" r="5.4" fill="#E4572E"/>
+                <path d="M57.2 50.9 Q58.4 49.3 60.5 49.2" fill="none" stroke="#FDFBF5" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>
+                <line x1="22" y1="95" x2="98" y2="95" stroke="#23272F" stroke-width="5.6" stroke-linecap="round"/>
+              </svg>
+              <h2 class="day-detail-title" data-bind="name">一日一掂</h2>
+            </div>
+          </div>
+          <div class="day-detail-meta">
+            <span id="dayDetailStatus" class="summary-status">当日成绩</span>
+            <span id="dayDetailDate" class="day-detail-date">2026-01-01 周五</span>
+            <span id="dayDetailPuzzle" class="summary-puzzle">#001</span>
+          </div>
+        </div>
+        <div class="day-detail-hero">
+          <div class="day-detail-total"><span id="dayDetailTotal">0</span><small>分</small></div>
+          <div class="summary-grade-row">
+            <span id="dayDetailGrade" class="summary-grade">手稳 · A</span>
+            <span id="dayDetailHandWord" class="summary-hand" hidden></span>
+          </div>
+          <div id="dayDetailBadges" class="summary-badges" role="img" aria-label="五轮环级"></div>
+          <p id="dayDetailPerfectTag" class="summary-perfect-tag" hidden>
+            <svg class="btn-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".8" class="ico-fill"/></svg>
+            <span>五轮全中靶心</span>
+          </p>
+        </div>
+        <p id="dayDetailNote" class="day-detail-note">成绩回看 · 仅显示当日成绩（不含连签与护身符）</p>
+      </div>
+    </section>
+    <button id="muteBtn" type="button" aria-label="切换静音">🔊</button>
+    <div id="floatTip" role="status" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script>/*__APP_JS__*/</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# 依赖与构建产物（由 npm run build 重新生成，Pages 工作流会自动构建）
+node_modules/
+dist/
+/index.html
+.astro/
+
+# 文档仅保留在本机，不随仓库提交
+*.md
+/docs/
+
+# 临时文件、测试产物与日志
+.tmp/
+.tmp-*/
+*.tmp
+*.log
+coverage/
+*.zip
+*.rar
+
+# 环境变量与本地配置
+.env
+.env.*
+!.env.example
+*.local
+
+# 编辑器与 IDE
+.idea/
+.vscode/
+*.iml
+.superpowers/
+
+# 操作系统
+.DS_Store
+Thumbs.db
+Desktop.ini
