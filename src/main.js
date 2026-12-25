@@ -31,6 +31,7 @@ import { renderShareCard, shareCardToBlob } from './shareCard.js';
 import { createStage } from './stage.js';
 import * as ui from './ui.js';
 import * as celebrate from './celebrate.js';
+import { registerPwa } from './pwa.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1446,6 +1447,7 @@ function boot() {
   } else {
     goHome();
   }
+  registerPwa();
 }
 
 boot();

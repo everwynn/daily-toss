@@ -33,6 +33,8 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html dist/index.html
+          cp manifest.webmanifest sw.js dist/
+          cp -r icons dist/icons
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
