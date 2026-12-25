@@ -756,6 +756,16 @@ async function openShareCard() {
       canShareFile = false;
     }
   }
+  // v0.4.21：微信内置浏览器读不到 blob: 内存地址（长按保存报「保存图片到手机失败」），图卡预览改用 dataURL
+  let imgUrl = url;
+  if (wx && canvas) {
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      if (typeof dataUrl === 'string' && dataUrl.indexOf('data:image/png') === 0) imgUrl = dataUrl;
+    } catch {
+      /* 生成失败回退 blob URL */
+    }
+  }
   shareCard = {
     url,
     file,
@@ -764,7 +774,7 @@ async function openShareCard() {
     text: shareTextFor(t),
     model,
   };
-  ui.showShareCard({ url, canShareFile, inWeChat: wx });
+  ui.showShareCard({ url: imgUrl, canShareFile, inWeChat: wx });
 }
 
 function onShareCardSave(btn) {
@@ -867,6 +877,9 @@ function onboardingSkip() {
 
 function openAbout() {
   screen = 'about';
+  // v0.4.21：微信内无法下载文件，关于页备份区显示「用浏览器打开后导出/导入」提示
+  const wxNote = $('backupWxNote');
+  if (wxNote) wxNote.hidden = !inWeChatBrowser();
   ui.showScreen('about');
 }
 
@@ -890,6 +903,11 @@ function applyImportedState(text) {
 }
 
 function onBackupExport(btn) {
+  // v0.4.21：微信内置浏览器拦截网页下载（原生提示「可在浏览器打开此网页来下载文件」），改为引导浏览器打开
+  if (inWeChatBrowser()) {
+    ui.toast('微信内无法下载 · 请用浏览器打开后导出', 2600);
+    return;
+  }
   let json = '';
   try {
     json = JSON.stringify(buildBackupExport(state, now()), null, 2);

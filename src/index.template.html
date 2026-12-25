@@ -813,10 +813,11 @@ body[data-screen="rules"] #muteBtn, body[data-screen="about"] #muteBtn, body[dat
                 <button id="backupImportBtn" class="btn" type="button">导入存档</button>
               </div>
               <p class="rules-fine">只含成绩与设置，<strong>不含对局中状态</strong>；导入按冲突合并（同日取高分），不覆盖声音开关与进行中对局。校验仅防误改，<strong>存档可被人为篡改</strong>。</p>
+              <p id="backupWxNote" class="rules-fine" hidden>微信内无法下载文件 · 请点右上角 <strong>···</strong> 用浏览器打开本页后导出 / 导入。</p>
               <input id="backupImportInput" class="backup-file-input" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
             </section>
             <div class="about-meta">
-              <span>版本 <span id="aboutVersion">0.4.20</span></span>
+              <span>版本 <span id="aboutVersion">0.4.21</span></span>
               <span aria-hidden="true">·</span>
               <span data-bind="copyright">© Everwynn</span>
             </div>
@@ -828,7 +829,7 @@ body[data-screen="rules"] #muteBtn, body[data-screen="about"] #muteBtn, body[dat
       </section>
     </div>
     <canvas id="fx" aria-hidden="true"></canvas>
-    <!-- 7. 分享图卡预览浮层（v0.4.11：品牌锁合头 + 纸感预览卡 + 统一操作区；v0.4.12：微信内转发引导） -->
+    <!-- 7. 分享图卡预览浮层（v0.4.11：品牌锁合头 + 纸感预览卡 + 统一操作区；v0.4.12：微信内转发引导；v0.4.21：微信内隐藏保存图片按钮、引导长按保存到相册 + 图卡预览改 dataURL） -->
     <section id="shareCardOverlay" class="overlay" aria-label="分享图卡">
       <div class="share-card-panel">
         <div class="share-card-head">
@@ -859,7 +860,7 @@ body[data-screen="rules"] #muteBtn, body[data-screen="about"] #muteBtn, body[dat
         <div class="share-card-preview">
           <img id="shareCardImg" alt="今日成绩分享图卡" draggable="false">
         </div>
-        <p class="rules-fine share-card-hint">长按图片可保存 · 图卡只含<strong>公开成绩</strong>，不含题目参数<br>复制文字卡含链接，好友点开即可开玩</p>
+        <p class="rules-fine share-card-hint"><span id="shareCardHintSave">长按图片可保存</span> · 图卡只含<strong>公开成绩</strong>，不含题目参数<br>复制文字卡含链接，好友点开即可开玩</p>
         <div class="share-card-actions">
           <p id="shareCardWxTip" class="share-card-wx" hidden>微信内请点右上角 <b>···</b> 转发给朋友或分享到朋友圈</p>
           <button id="shareCardShareBtn" class="btn primary big" type="button" hidden>系统分享图片</button>

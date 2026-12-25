@@ -1,6 +1,7 @@
 // DOM UI：屏幕路由、静态文案填充（AC-19）、首页状态机（护身符/7天条/徽章）、HUD（练习标）、浮层（连击/弹入/分享图卡预览/当日成绩回看）、日结算（含手感词、环级徽章、练习复用、滚数/盖章/错峰揭示）、轻提示、倒计时
 import { CONFIG } from './config.js';
 import { isAllPerfect, tiersOfSymbols, TIERS } from './scoring.js';
+import { shareCardUiFor } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -621,17 +622,22 @@ export function hideDayDetail() {
 export function showShareCard({ url, canShareFile, inWeChat = false }) {
   const img = $('shareCardImg');
   if (img) img.src = url;
-  // 微信内置浏览器不支持系统文件分享：强制隐藏并降级为「保存图片」主按钮
-  const canShare = !!canShareFile && !inWeChat;
+  // v0.4.21：微信内置浏览器降级（隐藏系统分享与保存图片按钮，引导长按保存到相册与右上角转发）
+  const view = shareCardUiFor({ canShareFile, inWeChat });
   const shareBtn = $('shareCardShareBtn');
   if (shareBtn) {
-    shareBtn.hidden = !canShare;
+    shareBtn.hidden = !view.showShareBtn;
     shareBtn.className = 'btn primary big';
   }
   const saveBtn = $('shareCardSaveBtn');
-  if (saveBtn) saveBtn.className = canShare ? 'btn big' : 'btn primary big';
+  if (saveBtn) {
+    saveBtn.hidden = !view.showSaveBtn;
+    saveBtn.className = view.savePrimary ? 'btn primary big' : 'btn big';
+  }
   const wxTip = $('shareCardWxTip');
-  if (wxTip) wxTip.hidden = !inWeChat;
+  if (wxTip) wxTip.hidden = !view.wxTipVisible;
+  const hintSave = $('shareCardHintSave');
+  if (hintSave) hintSave.textContent = view.hintSaveText;
   const overlay = $('shareCardOverlay');
   if (overlay) overlay.classList.add('active');
 }
@@ -643,8 +649,12 @@ export function hideShareCard() {
   if (img) img.removeAttribute('src');
   const shareBtn = $('shareCardShareBtn');
   if (shareBtn) shareBtn.hidden = true;
+  const saveBtn = $('shareCardSaveBtn');
+  if (saveBtn) saveBtn.hidden = false;
   const wxTip = $('shareCardWxTip');
   if (wxTip) wxTip.hidden = true;
+  const hintSave = $('shareCardHintSave');
+  if (hintSave) hintSave.textContent = '长按图片可保存';
 }
 
 // 清空隐藏屏中的旧局动态文本、动效类与 HUD 状态（resetState 用，避免 AC-23 旧局残留）

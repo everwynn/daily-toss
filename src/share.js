@@ -105,3 +105,19 @@ export function shareCardFileName(model = {}) {
   const slug = String(en).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'share-card';
   return `${slug}-${String(num).padStart(3, '0')}.png`;
 }
+
+// 分享图卡操作区按环境降级（v0.4.21）：
+// - 微信内置浏览器：navigator.share 不可用、网页下载（a[download]）被拦截，长按图片是保存图卡的唯一可靠路径
+//   → 隐藏「系统分享图片」与「保存图片」按钮，显示右上角 ··· 转发引导与「长按图片保存到相册」文案
+// - 其他环境：系统分享仅在 canShareFile 时显示，否则「保存图片」升为主按钮
+export function shareCardUiFor({ canShareFile = false, inWeChat = false } = {}) {
+  const wx = !!inWeChat;
+  const showShareBtn = !!canShareFile && !wx;
+  return {
+    showShareBtn,
+    showSaveBtn: !wx,
+    savePrimary: !wx && !showShareBtn,
+    wxTipVisible: wx,
+    hintSaveText: wx ? '长按图片保存到相册' : '长按图片可保存',
+  };
+}

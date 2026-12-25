@@ -5,7 +5,7 @@ export const CONFIG = {
     enName: 'Daily Toss',
     subtitle: '每日抛投手感挑战｜掂一掂出手的分寸',
     slogan: '每天一次出手，掂一掂今天的手感。',
-    version: '0.4.20',
+    version: '0.4.21',
     shareUrl: 'https://everwynn.github.io/daily-toss/',
     copyright: '© Everwynn',
   },

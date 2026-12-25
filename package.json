@@ -1,6 +1,6 @@
 {
   "name": "daily-toss",
-  "version": "0.4.20",
+  "version": "0.4.21",
   "private": true,
   "type": "module",
   "description": "一日一掂 · Daily Toss — 每日触屏手感挑战：纵深靶场、水平横拉蓄力、5 轮 × 3 发取最好（R4–R5 移动靶、顺逆风），纯静态单文件 H5。",

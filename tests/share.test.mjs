@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildShareText, buildShareCardModel, shareCardFileName, isWeChatUA, SHARE_CARD } from '../src/share.js';
+import { buildShareText, buildShareCardModel, shareCardFileName, isWeChatUA, shareCardUiFor, SHARE_CARD } from '../src/share.js';
 import { CONFIG } from '../src/config.js';
 
 const BASE = {
@@ -247,4 +247,42 @@ test('isWeChatUA：识别 iPhone / Android 微信 UA（大小写不敏感），�
   assert.equal(isWeChatUA(null), false);
   assert.equal(isWeChatUA(undefined), false);
   assert.equal(isWeChatUA(12345), false);
+});
+
+// ---------- 微信内分享图卡降级（v0.4.21：下载被微信拦截，隐藏保存按钮 + 引导长按相册） ----------
+test('shareCardUiFor：微信内隐藏系统分享与保存图片按钮、显示转发引导与长按相册文案；非微信按环境降级', () => {
+  // 微信内置浏览器：系统分享/保存图片均不可用，只留长按相册文案与右上角转发引导
+  assert.deepEqual(shareCardUiFor({ canShareFile: true, inWeChat: true }), {
+    showShareBtn: false,
+    showSaveBtn: false,
+    savePrimary: false,
+    wxTipVisible: true,
+    hintSaveText: '长按图片保存到相册',
+  });
+  // 非微信 + 支持文件分享：显示系统分享，保存图片为次按钮
+  assert.deepEqual(shareCardUiFor({ canShareFile: true, inWeChat: false }), {
+    showShareBtn: true,
+    showSaveBtn: true,
+    savePrimary: false,
+    wxTipVisible: false,
+    hintSaveText: '长按图片可保存',
+  });
+  // 非微信 + 不支持文件分享：隐藏系统分享，保存图片升为主按钮
+  assert.deepEqual(shareCardUiFor({ canShareFile: false, inWeChat: false }), {
+    showShareBtn: false,
+    showSaveBtn: true,
+    savePrimary: true,
+    wxTipVisible: false,
+    hintSaveText: '长按图片可保存',
+  });
+  // 默认参数（无参调用）与非布尔真值归一
+  assert.deepEqual(shareCardUiFor(), {
+    showShareBtn: false,
+    showSaveBtn: true,
+    savePrimary: true,
+    wxTipVisible: false,
+    hintSaveText: '长按图片可保存',
+  });
+  assert.equal(shareCardUiFor({ canShareFile: 1, inWeChat: 0 }).showShareBtn, true);
+  assert.equal(shareCardUiFor({ canShareFile: 1, inWeChat: 1 }).showSaveBtn, false);
 });
