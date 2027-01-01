@@ -109,15 +109,23 @@ export function shareCardFileName(model = {}) {
 // 分享图卡操作区按环境降级（v0.4.21）：
 // - 微信内置浏览器：navigator.share 不可用、网页下载（a[download]）被拦截，长按图片是保存图卡的唯一可靠路径
 //   → 隐藏「系统分享图片」与「保存图片」按钮，显示右上角 ··· 转发引导与「长按图片保存到相册」文案
+// - TapTap 小游戏容器（宿主注入全局 tap，仅平台版构建 __TAPTAP__ 下生效）：系统文件分享不可靠 → 不提供「系统分享图片」；
+//   保留「保存图片」（WebView 下载可能被拦截，失败可长按）并把提示改为长按保存到相册
 // - 其他环境：系统分享仅在 canShareFile 时显示，否则「保存图片」升为主按钮
-export function shareCardUiFor({ canShareFile = false, inWeChat = false } = {}) {
+// TapTap 小游戏容器检测：仅平台版构建（__TAPTAP__）下检测宿主注入的全局 tap；主站 / 单测环境恒为 false
+export function isTapTapContainer() {
+  return typeof __TAPTAP__ !== 'undefined' && !!__TAPTAP__ && typeof tap !== 'undefined';
+}
+
+export function shareCardUiFor({ canShareFile = false, inWeChat = false, inTapTap = isTapTapContainer() } = {}) {
   const wx = !!inWeChat;
-  const showShareBtn = !!canShareFile && !wx;
+  const tapEnv = !!inTapTap && !wx;
+  const showShareBtn = !!canShareFile && !wx && !tapEnv;
   return {
     showShareBtn,
     showSaveBtn: !wx,
     savePrimary: !wx && !showShareBtn,
     wxTipVisible: wx,
-    hintSaveText: wx ? '长按图片保存到相册' : '长按图片可保存',
+    hintSaveText: wx ? '长按图片保存到相册' : tapEnv ? '长按图片可保存到相册' : '长按图片可保存',
   };
 }

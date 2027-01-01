@@ -6,8 +6,10 @@ export const CONFIG = {
     subtitle: '每日抛投手感挑战｜掂一掂出手的分寸',
     slogan: '每天一次出手，掂一掂今天的手感。',
     version: '0.5.0',
-    shareUrl: 'https://everwynn.github.io/daily-toss/',
-    copyright: '© Everwynn',
+    // 构建期注入：TapTap 平台版置空（scripts/build.mjs --platform=taptap）；单测未注入时回退主站地址
+    shareUrl: typeof __SHARE_URL__ !== 'undefined' ? __SHARE_URL__ : 'https://everwynn.github.io/daily-toss/',
+    // 版权署名：TapTap 平台版用中文名（避免第三方品牌署名）；主站保持 Everwynn；单测未注入时回退主站
+    copyright: typeof __TAPTAP__ !== 'undefined' && __TAPTAP__ ? '© 一日一掂' : '© Everwynn',
   },
 
   // 题号 #001 锚点（UTC+8 日期），发布日确定后冻结

@@ -26,7 +26,7 @@ import { createStorage, defaultState } from './storage.js';
 import { buildBackupExport, parseBackup, mergeBackupState, backupFileName, BACKUP_MAX_BYTES } from './backup.js';
 import * as audio from './audio.js';
 import { createInput } from './input.js';
-import { buildShareText, buildShareCardModel, shareCardFileName, isWeChatUA } from './share.js';
+import { buildShareText, buildShareCardModel, shareCardFileName, isWeChatUA, isTapTapContainer } from './share.js';
 import { renderShareCard, shareCardToBlob } from './shareCard.js';
 import { createStage } from './stage.js';
 import * as ui from './ui.js';
@@ -607,7 +607,7 @@ async function onShareClick(btn) {
   const ok = await copyText(shareTextFor(t));
   if (ok) {
     ui.flashButton(btn, '已复制 ✓');
-    ui.toast('分享卡已复制 · 含直达链接');
+    ui.toast(__SHARE_URL__ ? '分享卡已复制 · 含直达链接' : '分享卡已复制');
   } else {
     ui.toast('复制失败，请长按手动复制');
   }
@@ -757,9 +757,9 @@ async function openShareCard() {
       canShareFile = false;
     }
   }
-  // v0.4.21：微信内置浏览器读不到 blob: 内存地址（长按保存报「保存图片到手机失败」），图卡预览改用 dataURL
+  // v0.4.21：微信内置浏览器读不到 blob: 内存地址（长按保存报「保存图片到手机失败」），图卡预览改用 dataURL；TapTap 平台版容器同样保守处理
   let imgUrl = url;
-  if (wx && canvas) {
+  if ((wx || isTapTapContainer()) && canvas) {
     try {
       const dataUrl = canvas.toDataURL('image/png');
       if (typeof dataUrl === 'string' && dataUrl.indexOf('data:image/png') === 0) imgUrl = dataUrl;
@@ -823,7 +823,7 @@ async function onShareCardCopy(btn) {
   const ok = await copyText(text);
   if (ok) {
     ui.flashButton(btn, '已复制 ✓');
-    ui.toast('文字分享卡已复制 · 含直达链接');
+    ui.toast(__SHARE_URL__ ? '文字分享卡已复制 · 含直达链接' : '文字分享卡已复制');
   } else {
     ui.toast('复制失败，请长按手动复制');
   }
@@ -1447,7 +1447,7 @@ function boot() {
   } else {
     goHome();
   }
-  registerPwa();
+  if (!__TAPTAP__) registerPwa(); // 构建期常量：TapTap 平台版不注册 Service Worker
 }
 
 boot();

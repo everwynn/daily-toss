@@ -6,6 +6,7 @@
   "description": "一日一掂 · Daily Toss — 每日触屏手感挑战：纵深靶场、水平横拉蓄力、5 轮 × 3 发取最好（R4–R5 移动靶、顺逆风），纯静态单文件 H5。",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:taptap": "node scripts/build.mjs --platform=taptap",
     "serve": "node scripts/serve.mjs",
     "test": "node --test",
     "preflight": "node scripts/preflight-daily.mjs 90"

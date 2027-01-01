@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildShareText, buildShareCardModel, shareCardFileName, isWeChatUA, shareCardUiFor, SHARE_CARD } from '../src/share.js';
+import { buildShareText, buildShareCardModel, shareCardFileName, isWeChatUA, shareCardUiFor, isTapTapContainer, SHARE_CARD } from '../src/share.js';
 import { CONFIG } from '../src/config.js';
 
 const BASE = {
@@ -285,4 +285,50 @@ test('shareCardUiFor：微信内隐藏系统分享与保存图片按钮、显示
   });
   assert.equal(shareCardUiFor({ canShareFile: 1, inWeChat: 0 }).showShareBtn, true);
   assert.equal(shareCardUiFor({ canShareFile: 1, inWeChat: 1 }).showSaveBtn, false);
+});
+
+// ---------- TapTap 小游戏容器内分享图卡降级（平台版 P1-6） ----------
+test('shareCardUiFor：TapTap 容器内不提供系统文件分享、保留保存按钮并改长按相册提示；微信优先', () => {
+  assert.deepEqual(shareCardUiFor({ canShareFile: true, inWeChat: false, inTapTap: true }), {
+    showShareBtn: false,
+    showSaveBtn: true,
+    savePrimary: true,
+    wxTipVisible: false,
+    hintSaveText: '长按图片可保存到相册',
+  });
+  // 微信规则优先（微信内仍隐藏保存按钮、显示转发引导）
+  assert.deepEqual(shareCardUiFor({ canShareFile: true, inWeChat: true, inTapTap: true }), {
+    showShareBtn: false,
+    showSaveBtn: false,
+    savePrimary: false,
+    wxTipVisible: true,
+    hintSaveText: '长按图片保存到相册',
+  });
+  // 显式 inTapTap:false 与默认（Node 无 tap 全局）行为保持主站原样
+  assert.deepEqual(shareCardUiFor({ canShareFile: true, inWeChat: false, inTapTap: false }), {
+    showShareBtn: true,
+    showSaveBtn: true,
+    savePrimary: false,
+    wxTipVisible: false,
+    hintSaveText: '长按图片可保存',
+  });
+  assert.equal(shareCardUiFor({ canShareFile: true, inWeChat: false }).showShareBtn, true);
+});
+
+test('isTapTapContainer：仅平台版构建启用（Node 下即使存在全局 tap 也为 false）', () => {
+  assert.equal(isTapTapContainer(), false);
+  globalThis.tap = {};
+  try {
+    assert.equal(isTapTapContainer(), false);
+  } finally {
+    delete globalThis.tap;
+  }
+});
+
+test('buildShareText：分享链接置空（TapTap 平台版 shareUrl 为空）时第三行不带链接', () => {
+  const third = buildShareText({ ...BASE, url: '' }).split('\n')[2];
+  assert.equal(third, '🔥 连续 7 天 · 差之毫厘');
+  assert.ok(!third.includes('http'));
+  const { handWord: _omit, ...rest } = BASE;
+  assert.equal(buildShareText({ ...rest, url: '' }).split('\n')[2], '🔥 连续 7 天');
 });
