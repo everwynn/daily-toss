@@ -1,4 +1,4 @@
-// 极简 ZIP 打包（deflate 压缩，UTF-8 文件名），供 build:taptap 生成 TapTap 上传包。
+// 极简 ZIP 打包（deflate 压缩，UTF-8 文件名），供平台版构建（build:taptap / build:4399）生成上传包。
 // 不引第三方依赖；布局遵循 PKZIP 2.0 规范：本地文件头 + 数据 + 中央目录 + EOCD。
 import { deflateRawSync } from 'node:zlib';
 

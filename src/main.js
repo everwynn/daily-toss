@@ -1447,7 +1447,7 @@ function boot() {
   } else {
     goHome();
   }
-  if (!__TAPTAP__) registerPwa(); // 构建期常量：TapTap 平台版不注册 Service Worker
+  if (typeof __PLATFORM__ === 'undefined' || __PLATFORM__ === 'web') registerPwa(); // 构建期常量：平台版（taptap / 4399）不注册 Service Worker
 }
 
 boot();
